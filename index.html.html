@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><title>ÖZEL ZEKA 0.5</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--p:#131e30;--p2:#1b2940;--line:#2a3b55;--t:#eef4ff;--m:#a9b8ce;--a:#8bd5ca}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#0b1220,#111d30 65%,#0b1220);color:var(--t);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}main{max-width:780px;margin:auto;padding:20px 14px 44px}
+header{display:flex;align-items:center;gap:12px;margin:8px 0 18px}.logo{width:44px;height:44px;border-radius:14px;background:#20384a;display:grid;place-items:center;color:var(--a);font-weight:800}.sub,.muted{color:var(--m);font-size:13px;line-height:1.5}h1{font-size:22px;margin:0}h2{font-size:16px;margin:20px 0 9px}
+.notice{border:1px solid #806c3b;background:#2c281b;color:#f5e7b5;padding:12px;border-radius:13px;font-size:13px;line-height:1.5}
+.panel{background:var(--p);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:10px}
+button,select,textarea{font:inherit;border-radius:12px}button{border:0;background:var(--a);color:#09201e;padding:12px 14px;font-weight:700}button:disabled{opacity:.5}button.secondary{background:var(--p2);color:var(--t);border:1px solid var(--line)}
+select,textarea{width:100%;background:#0d1727;color:var(--t);border:1px solid var(--line);padding:12px}textarea{min-height:84px;resize:vertical}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.status{white-space:pre-wrap;background:#0d1727;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:10px;font-size:13px;line-height:1.45}
+.chat{height:310px;overflow:auto;background:#0d1727;border:1px solid var(--line);border-radius:12px;padding:10px}.msg{padding:10px 11px;border-radius:12px;margin:7px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.45;font-size:14px}.user{background:#1b3850;margin-left:12%}.bot{background:#192638;margin-right:8%}.small{font-size:12px;color:var(--m)}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.tile{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:12px;min-height:83px}.tile b{display:block;margin-bottom:5px}.tile span{font-size:12px;color:var(--m);line-height:1.35}
+footer{font-size:12px;color:var(--m);line-height:1.5;margin:20px 2px}
+</style></head>
+<body><main>
+<header><div class="logo">ÖZ</div><div><h1>ÖZEL ZEKA</h1><div class="sub">Teknik prototip 0.5 • Yerel model denemesi</div></div></header>
+<div class="notice"><b>Önemli ve açık bilgi:</b> Bu sürüm, açık kaynak WebLLM motoruyla küçük bir modeli tarayıcıda çalıştırmayı deneyebilir. Model ilk kullanımda internetten indirilir ve cihazda çalışır; sunucuya sohbet gönderilmez. İndirme veri tüketir. Ücretli API/abonelik yoktur. iPhone Safari'de bellek veya tarayıcı kısıtları nedeniyle başlatma başarısız olabilir.</div>
+<h2>Uzmanlık alanları</h2>
+<div class="grid">
+<div class="tile"><b>⚖️ Türkiye hukuku</b><span>Türkiye hukuku modu; küçük genel model hukuki kaynak yerine geçmez.</span></div>
+<div class="tile"><b>🇦🇹 Avusturya hukuku</b><span>Avusturya hukuku modu; Türkiye mevzuatıyla karıştırılmamalı.</span></div>
+<div class="tile"><b>🧠 Hafıza</b><span>İsteğe bağlı yerel notlar ve sohbet geçmişi.</span></div>
+<div class="tile"><b>🔐 Erişim</b><span>Yönetici izni sistemi sonraki geliştirme; bu prototipte gerçek kilit yok.</span></div>
+</div>
+<h2>1. Modeli başlat</h2>
+<section class="panel">
+<p class="muted">Denenecek model: Qwen2.5 0.5B Instruct (küçük, 4-bit). Yaklaşık 945 MB GPU belleği gereksinimi bildirilmiştir; gerçek indirme boyutu ve iPhone'da çalışması farklı olabilir. İlk indirme için Wi‑Fi önerilir.</p>
+<div class="row"><button id="start">Ücretsiz modeli indir ve başlat</button><button class="secondary" id="check">WebGPU kontrolü</button></div>
+<div id="status" class="status">Model henüz yüklenmedi. İndirme yalnızca ilk düğmeye bastığında başlar.</div>
+</section>
+<h2>2. ÖZEL ZEKA ile sohbet</h2>
+<section class="panel">
+<label class="small" for="mode">Çalışma alanı</label>
+<select id="mode">
+<option value="general">Genel asistan</option>
+<option value="tr">Türkiye hukuku</option>
+<option value="at">Avusturya hukuku</option>
+<option value="adult">Yetişkin konuları</option>
+</select>
+<div id="chat" class="chat" aria-live="polite"><div class="msg bot">Model başlatıldıktan sonra burada sohbet edebilirsin. Bu küçük model hukuki doğruluk için tek başına yeterli değildir.</div></div>
+<textarea id="prompt" placeholder="Mesajını yaz..." style="margin-top:9px"></textarea>
+<div class="row"><button id="send" disabled>Gönder</button><button class="secondary" id="clearChat">Sohbeti temizle</button></div>
+</section>
+<h2>3. Kişisel notlar</h2>
+<section class="panel">
+<p class="muted">Notlar yalnızca bu tarayıcının yerel depolamasında tutulur. Şifreli kasa değildir; hassas belge, parola veya kimlik bilgisi kaydetme.</p>
+<textarea id="memory" placeholder="İsimleri, tarihleri ve talimatları aynen yaz."></textarea>
+<div class="row"><button id="save">Notları kaydet</button><button class="secondary" id="load">Notları getir</button><button class="secondary" id="erase">Notları sil</button></div>
+<div id="memStatus" class="status">Notlar henüz yüklenmedi.</div>
+</section>
+<footer>ÖZEL ZEKA 0.5 • Bu dosya bir prototiptir; iPhone'da model çalışması test edilmeden başarı garantisi vermez. Model ve motor açık kaynak bileşenlerdir; ilk kullanımda indirme gerekir. Hukuki konularda resmî mevzuat ve dosya belgeleri ayrıca doğrulanmalıdır.</footer>
+</main>
+<script type="module">
+const $=id=>document.getElementById(id);
+const MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
+let engine=null,loading=false,history=[];
+const memoryKey="ozel_zeka_memory_v05";
+function status(t){$("status").textContent=t}
+function add(role,content){const d=document.createElement("div");d.className="msg "+(role==="user"?"user":"bot");d.textContent=content;$("chat").appendChild(d);$("chat").scrollTop=$("chat").scrollHeight}
+$("check").onclick=async()=>{if(!("gpu" in navigator)){status("WebGPU API bulunamadı. Bu tarayıcıda yerel model çalıştırılamaz.");return}try{const a=await navigator.gpu.requestAdapter();status(a?"WebGPU adaptörü bulundu. Bu yalnızca uyumluluk işaretidir; modelin belleğe sığacağını garanti etmez.":"WebGPU var fakat adaptör alınamadı.")}catch(e){status("WebGPU kontrolü başarısız: "+e.message)}};
+$("start").onclick=async()=>{if(engine||loading)return;if(!window.isSecureContext){status("Bu dosya güvenli bağlamda açılmamış olabilir. WebGPU için HTTPS üzerinden güvenli bir web sayfası gerekir; yerel dosya görünümünde model başlatılamayabilir.");return}if(!navigator.gpu){status("WebGPU bulunamadı. Model yüklenmedi.");return}loading=true;$("start").disabled=true;try{status("Ücretsiz WebLLM motoru yükleniyor… İnternet bağlantısı gerekli.");const webllm=await import("https://esm.run/@mlc-ai/web-llm");status("Model indiriliyor ve hazırlanıyor. İlk indirme uzun sürebilir; Safari sekmesini kapatma. Ücretli servis kullanılmıyor.");engine=await webllm.CreateMLCEngine(MODEL,{initProgressCallback:(p)=>{status("Model hazırlanıyor: "+(p.text||"İşlem sürüyor…"))}});status("Model hazır. Sohbet cihazda çalışır. Küçük modelin yanıtları hatalı veya eksik olabilir.");$("send").disabled=false;}catch(e){engine=null;status("Model başlatılamadı: "+(e?.message||String(e))+". Bu iPhone/Safari bellek veya güvenli bağlam sınırı olabilir. Hiçbir ödeme yapılmadı.");}finally{loading=false;$("start").disabled=!!engine}};
+$("send").onclick=async()=>{const text=$("prompt").value.trim();if(!text||!engine)return;$("prompt").value="";add("user",text);history.push({role:"user",content:text});$("send").disabled=true;const mode=$("mode").value;let scope="Türkçe konuş. Bilmediğin şeyi uydurma. Emin olmadığında açıkça belirt.";if(mode==="tr")scope+=" Bu oturum yalnızca TÜRKİYE hukukuyla ilgilidir. Avusturya hukukunu karıştırma. Kanun maddesi ve karar numarası uydurma; güncellik ve kaynak doğrulaması gerektiğini belirt. Bu küçük model hukuk uzmanı değildir.";if(mode==="at")scope+=" Bu oturum yalnızca AVUSTURYA hukukuyla ilgilidir. Türkiye hukukunu karıştırma. Kanun maddesi uydurma; güncellik ve kaynak doğrulaması gerektiğini belirt. Bu küçük model hukuk uzmanı değildir.";if(mode==="adult")scope+=" Yalnızca yetişkinler arası rızaya dayalı konuları ele al. Reşit olmayanları veya istismarı cinselleştirme.";try{const messages=[{role:"system",content:scope},...history.slice(-8)];const res=await engine.chat.completions.create({messages,temperature:0.6,max_tokens:450});const answer=res.choices?.[0]?.message?.content||"Yanıt alınamadı.";add("assistant",answer);history.push({role:"assistant",content:answer});try{localStorage.setItem("ozel_zeka_chat_v05",JSON.stringify(history.slice(-30)))}catch{}}catch(e){add("assistant","Yanıt üretilemedi: "+(e?.message||String(e)))}finally{$("send").disabled=false}};
+$("prompt").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();if(!$("send").disabled)$("send").click()}});
+$("clearChat").onclick=()=>{history=[];$("chat").innerHTML="";try{localStorage.removeItem("ozel_zeka_chat_v05")}catch{}};
+$("save").onclick=()=>{try{localStorage.setItem(memoryKey,$("memory").value);$("memStatus").textContent="Notlar bu tarayıcıya kaydedildi."}catch(e){$("memStatus").textContent="Kaydedilemedi: "+e.message}};
+$("load").onclick=()=>{try{const v=localStorage.getItem(memoryKey);$("memory").value=v||"";$("memStatus").textContent=v?"Notlar yüklendi.":"Kayıtlı not bulunamadı."}catch(e){$("memStatus").textContent="Okunamadı."}};
+$("erase").onclick=()=>{try{localStorage.removeItem(memoryKey);$("memory").value="";$("memStatus").textContent="Notlar silindi."}catch(e){$("memStatus").textContent="Silinemedi."}};
+try{const old=JSON.parse(localStorage.getItem("ozel_zeka_chat_v05")||"[]");if(Array.isArray(old)){history=old.slice(-30);for(const m of history)add(m.role==="user"?"user":"assistant",m.content)}}catch{}
+</script></body></html>
